@@ -1,0 +1,34 @@
+{
+  "name": "notas-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "npm run wasm && tsc -b && vite build",
+    "wasm": "bash ../../scripts/build-wasm.sh",
+    "desktop:dev": "npm run wasm && mkdir -p src-tauri/resources && (cd ../../services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .) && NOTAS_API_BIN=\"$PWD/src-tauri/resources/notas-api\" tauri dev",
+    "desktop:build": "mkdir -p src-tauri/resources && (cd ../../services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .) && tauri build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "echarts": "^5.6.0",
+    "lucide-react": "^0.468.0",
+    "mermaid": "^11.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^9.0.0",
+    "remark-gfm": "^4.0.0",
+    "@codemirror/lang-markdown": "^6.3.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@uiw/react-codemirror": "^4.23.10"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.0",
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

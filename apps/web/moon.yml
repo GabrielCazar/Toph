@@ -1,0 +1,5 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+language: javascript
+tasks:
+  build:
+    command: 'npm run build'

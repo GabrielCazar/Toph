@@ -1,0 +1,1 @@
+[{"command":"go","args":[".","run"],"deps":{},"env":{},"inputs":{"services/api/go.mod":"8106339adb0b1cce92b1b3e8334dc428a5dccf936c16398302f3583006d6b8c2","services/api/main.go":"ba299daf3dd1e97ff2974b5e333fd484df798cf73800c0e3d95de11277eb3f31"},"inputEnv":{},"outputs":[],"projectDeps":[],"target":"api:dev","toolchains":["system"],"version":"3"}]

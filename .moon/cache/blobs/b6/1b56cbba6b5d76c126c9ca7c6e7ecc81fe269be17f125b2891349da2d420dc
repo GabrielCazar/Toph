@@ -1,0 +1,1 @@
+[{"command":"bash","args":["scripts/dev.sh"],"deps":{},"env":{},"inputs":{},"inputEnv":{},"outputs":[],"projectDeps":[],"target":"root:dev","toolchains":["system"],"version":"3"}]

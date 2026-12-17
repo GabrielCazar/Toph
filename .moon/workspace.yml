@@ -1,0 +1,7 @@
+$schema: 'https://moonrepo.dev/schemas/workspace.json'
+projects:
+  sources:
+    root: '.'
+    web: 'apps/web'
+    api: 'services/api'
+    core: 'crates/notas-core'

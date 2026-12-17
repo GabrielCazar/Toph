@@ -1,0 +1,12 @@
+[package]
+name = "notas-desktop"
+version = "0.1.0"
+description = "Notas — base de conhecimento desktop"
+authors = ["Toph contributors"]
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

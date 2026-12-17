@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Notas",
+  "version": "0.1.0",
+  "identifier": "local.toph.notas",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "title": "Notas", "width": 1280, "height": 840, "minWidth": 880, "minHeight": 600 }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage"],
+    "icon": ["icons/512x512.png"],
+    "resources": ["resources/notas-api"]
+  }
+}
