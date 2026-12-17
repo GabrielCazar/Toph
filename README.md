@@ -64,7 +64,7 @@ Para executar a interface no navegador durante o desenvolvimento, use `npm run d
   npm run desktop:build --prefix apps/web
   ```
 
-  O pacote é gerado em `apps/web/src-tauri/target/release/bundle/appimage/`.
+  O pacote é gerado em `target/release/bundle/appimage/` na raiz do workspace Rust.
 </details>
 
 ## Inserir diagramas e gráficos

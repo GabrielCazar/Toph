@@ -24,7 +24,7 @@ npm run desktop:dev --prefix apps/web
 npm run desktop:build --prefix apps/web
 ```
 
-O pacote AppImage fica em `apps/web/src-tauri/target/release/bundle/appimage/`.
+O pacote AppImage fica em `target/release/bundle/appimage/` na raiz do workspace Rust.
 
 ## Organização por área
 
