@@ -34,3 +34,10 @@ apps/web/src-tauri/resources/notas-api
 # Generated application artifacts
 *.tsbuildinfo
 services/api/api
+<<<<<<< HEAD
+=======
+
+.moon/cache/
+
+/crates/notas-core/Cargo.lock
+>>>>>>> ef30bb45 (feat(desktop): add Tauri shell and Rust WASM editor)
