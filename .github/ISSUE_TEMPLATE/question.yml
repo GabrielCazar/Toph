@@ -1,0 +1,24 @@
+name: "❓ Dúvida / Question"
+description: "Faça uma pergunta sobre o uso do Toph / Ask a question about using Toph"
+title: "[Question] "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Português (Brasil):** Consulte o README e os guias antes de enviar. Não inclua segredos nem dados pessoais.
+        **English:** Check the README and guides before submitting. Do not include secrets or personal data.
+  - type: textarea
+    id: question
+    attributes:
+      label: Dúvida / Question
+      description: "O que você gostaria de saber? / What would you like to know?"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto / Context
+      description: "Inclua o sistema e a versão do app, se forem relevantes. / Include your OS and app version if relevant."
+    validations:
+      required: false
