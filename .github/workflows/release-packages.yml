@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v1.0.0'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,7 +35,10 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Install Linux build dependencies
         run: |
@@ -47,12 +51,12 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: services/api/go.mod
           cache-dependency-path: services/api/go.sum
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -73,7 +77,7 @@ jobs:
           test -n "$package"
           cp "$package" "release-assets/Toph-${APP_VERSION}-${{ matrix.distro }}-amd64.deb"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.distro }}
           path: release-assets/*
@@ -89,7 +93,10 @@ jobs:
       - name: Install checkout prerequisites
         run: dnf install -y ca-certificates git
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Install AlmaLinux build dependencies
         run: |
@@ -102,12 +109,12 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: services/api/go.mod
           cache-dependency-path: services/api/go.sum
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -128,7 +135,7 @@ jobs:
           test -n "$package"
           cp "$package" release-assets/Toph-${APP_VERSION}-alma10-x86_64.rpm
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-alma-linux
           path: release-assets/*
@@ -144,7 +151,10 @@ jobs:
       - name: Install checkout prerequisites
         run: pacman -Syu --noconfirm --needed git
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Install Arch build dependencies
         run: pacman -Syu --noconfirm --needed curl file go gtk3 librsvg nodejs npm openssl pkgconf rustup shadow util-linux webkit2gtk-4.1
@@ -177,7 +187,7 @@ jobs:
           test -n "$package"
           cp "$package" "release-assets/Toph-${APP_VERSION}-arch-x86_64.pkg.tar.zst"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-arch-linux
           path: release-assets/*
@@ -200,7 +210,10 @@ jobs:
             go-arch: 386
             version: 1.0.6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -213,12 +226,12 @@ jobs:
       - name: Install Windows Rust target
         run: rustup target add ${{ matrix.target }}
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: services/api/go.mod
           cache-dependency-path: services/api/go.sum
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -244,7 +257,7 @@ jobs:
           if (-not $package) { throw 'NSIS installer was not generated' }
           Copy-Item $package.FullName "release-assets/Toph-$($env:APP_VERSION)-windows-${{ matrix.arch }}-setup.exe"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: package-windows-${{ matrix.arch }}
           path: release-assets/*
@@ -256,7 +269,7 @@ jobs:
     needs: [deb, alma, arch, windows]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true
