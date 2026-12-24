@@ -277,7 +277,7 @@ jobs:
       - name: Verify all child packages are present
         run: test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 6
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.0
           name: Toph 1.0.0 — pacotes por plataforma
