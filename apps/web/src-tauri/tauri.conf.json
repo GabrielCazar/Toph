@@ -17,7 +17,7 @@
   "bundle": {
     "active": true,
     "targets": ["appimage"],
-    "icon": ["icons/512x512.png"],
+    "icon": ["icons/512x512.png", "icons/icon.ico"],
     "license": "GPL-3.0-only",
     "licenseFile": "../../../LICENSE",
     "resources": ["resources/notas-api*"]

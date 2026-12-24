@@ -69,7 +69,7 @@ jobs:
           APP_VERSION: ${{ matrix.version }}
         run: |
           mkdir -p apps/web/src-tauri/resources
-          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          (cd services/api && go build -buildvcs=false -o ../../apps/web/src-tauri/resources/notas-api .)
           printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
           npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles deb
           mkdir -p release-assets
@@ -127,7 +127,7 @@ jobs:
           APP_VERSION: 1.0.3
         run: |
           mkdir -p apps/web/src-tauri/resources
-          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          (cd services/api && go build -buildvcs=false -o ../../apps/web/src-tauri/resources/notas-api .)
           printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
           npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles rpm
           mkdir -p release-assets
@@ -171,7 +171,7 @@ jobs:
           APP_VERSION: 1.0.4
         run: |
           mkdir -p apps/web/src-tauri/resources
-          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          (cd services/api && go build -buildvcs=false -o ../../apps/web/src-tauri/resources/notas-api .)
           printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
           npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles pacman
           mkdir -p release-assets
@@ -248,7 +248,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path apps/web/src-tauri/resources | Out-Null
           Push-Location services/api
           $env:GOOS = 'windows'
-          go build -ldflags='-H=windowsgui' -o ../../apps/web/src-tauri/resources/notas-api.exe .
+          go build -buildvcs=false -ldflags='-H=windowsgui' -o ../../apps/web/src-tauri/resources/notas-api.exe .
           Pop-Location
           Set-Content -Path apps/web/src-tauri/release-config.json -Value ('{"version":"' + $env:APP_VERSION + '"}') -NoNewline
           npm --prefix apps/web run tauri -- build --target ${{ matrix.target }} --config src-tauri/release-config.json --bundles nsis
