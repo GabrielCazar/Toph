@@ -16,7 +16,12 @@ fn api_binary<R: tauri::Runtime>(app: &tauri::App<R>) -> Result<PathBuf, Box<dyn
     if let Some(path) = std::env::var_os("NOTAS_API_BIN") {
         return Ok(PathBuf::from(path));
     }
-    Ok(app.path().resource_dir()?.join("resources/notas-api"))
+    let binary = if cfg!(target_os = "windows") {
+        "resources/notas-api.exe"
+    } else {
+        "resources/notas-api"
+    };
+    Ok(app.path().resource_dir()?.join(binary))
 }
 
 fn wait_for_api(child: &mut Child) -> Result<(), Box<dyn std::error::Error>> {

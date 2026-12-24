@@ -42,34 +42,102 @@
 
 ### 🚀 Começar
 
-#### Pré-requisitos
+#### Requisitos
 
-- Linux com WebKitGTK 4.1, GTK 3, Node.js, Go e Rust.
-- O alvo `wasm32-unknown-unknown` do Rust.
-- `zenity` para abrir o seletor de pastas do sistema.
+O Toph é desenvolvido e distribuído para Linux. Para compilar e executar a versão desktop, instale:
 
-No Arch Linux/Omarchy, instale as dependências de desenvolvimento pelo gerenciador de pacotes da sua distribuição. O app salva a pasta escolhida em `~/.config/notas/workspace.json`.
+- Rust estável e o alvo `wasm32-unknown-unknown`.
+- Go na versão indicada em `services/api/go.mod`.
+- Node.js e npm.
+- Moon, usado para iniciar o fluxo desktop de desenvolvimento.
+- GTK 3, WebKitGTK 4.1, bibliotecas de desenvolvimento do AppIndicator e librsvg.
+- `zenity`, usado para escolher a pasta de notas.
 
-#### Abrir em modo desktop
+No Arch Linux ou Omarchy, as dependências do sistema podem ser instaladas assim:
+
+```sh
+sudo pacman -S --needed base-devel curl file go gtk3 libayatana-appindicator librsvg nodejs npm openssl pkgconf rustup webkit2gtk-4.1 zenity
+rustup default stable
+rustup target add wasm32-unknown-unknown
+```
+
+Instale o Moon seguindo as instruções de [instalação do Moon](https://moonrepo.dev/docs/install). Confira se as ferramentas estão acessíveis:
+
+```sh
+rustc --version
+cargo --version
+go version
+node --version
+npm --version
+moon --version
+```
+
+#### Preparar o repositório
+
+Execute os comandos a partir da pasta raiz do clone. O usuário que fará o build precisa ter permissão de escrita no repositório, em `apps/web/node_modules` e em `.moon/cache`; evite instalar dependências ou rodar builds com `sudo`.
 
 ```sh
 npm ci --prefix apps/web
+```
+
+Se o npm avisar que bloqueou o script de instalação do `esbuild`, aprove o script desse pacote e repita a instalação:
+
+```sh
+npm install-scripts approve esbuild
+npm ci --prefix apps/web
+```
+
+#### Rodar no desktop para desenvolvimento
+
+```sh
 moon run :dev
 ```
 
-O Moon compila o núcleo WASM e o serviço Go, depois abre a aplicação desktop. Na primeira abertura, escolha uma pasta exclusiva para o workspace. A escolha fica salva entre execuções.
+O Moon compila o núcleo Rust para WebAssembly e a API Go, inicia o Vite e abre a janela Tauri. Na primeira execução, selecione uma pasta exclusiva para as notas. Essa escolha fica salva em `~/.config/notas/workspace.json`; os arquivos continuam como Markdown comum dentro da pasta selecionada.
 
-Para executar a interface no navegador durante o desenvolvimento, use `npm run dev --prefix apps/web`. O modo desktop completo, com API local iniciada pelo app, é `npm run desktop:dev --prefix apps/web`.
+Para encerrar, feche a janela do app ou use `Ctrl+C` no terminal. Para desenvolver apenas a interface no navegador, use `npm run dev --prefix apps/web`; esse modo não inicia a API Go. Para iniciar manualmente o modo desktop completo, use `npm run desktop:dev --prefix apps/web`.
 
-<details>
-  <summary><strong>📦 Gerar um pacote AppImage</strong></summary>
+#### Compilar e instalar o AppImage
 
-  ```sh
-  npm run desktop:build --prefix apps/web
-  ```
+Gere o pacote de produção na raiz do repositório:
 
-  O pacote é gerado em `target/release/bundle/appimage/` na raiz do workspace Rust.
-</details>
+```sh
+npm run desktop:build --prefix apps/web
+```
+
+O AppImage será criado em `target/release/bundle/appimage/`. Para instalá-lo para o usuário atual e executar:
+
+```sh
+mkdir -p "$HOME/Applications"
+cp target/release/bundle/appimage/*.AppImage "$HOME/Applications/Notas.AppImage"
+chmod +x "$HOME/Applications/Notas.AppImage"
+"$HOME/Applications/Notas.AppImage"
+```
+
+Na primeira abertura, escolha a pasta exclusiva que o app usará como workspace. Para abrir novamente, execute `~/Applications/Notas.AppImage`. A pasta escolhida pode ser alterada editando ou removendo `~/.config/notas/workspace.json` enquanto o app estiver fechado; na próxima abertura, o seletor de pasta será exibido novamente.
+
+#### Pacotes da release 1.0.0
+
+A release pai [`v1.0.0`](https://github.com/GabrielCazar/Toph/releases/tag/v1.0.0) publica os instaladores por plataforma como arquivos anexos:
+
+| Plataforma | Versão filha | Arquivo e instalação |
+| --- | --- | --- |
+| Debian | 1.0.1 | Baixe o `.deb` e instale com `sudo apt install ./Toph-1.0.1-debian-amd64.deb`. |
+| Ubuntu | 1.0.2 | Baixe o `.deb` e instale com `sudo apt install ./Toph-1.0.2-ubuntu-amd64.deb`. |
+| AlmaLinux 10 | 1.0.3 | Baixe o `.rpm` e instale com `sudo dnf install ./Toph-1.0.3-alma10-x86_64.rpm`. |
+| Arch Linux | 1.0.4 | Baixe o pacote e instale com `sudo pacman -U ./Toph-1.0.4-arch-x86_64.pkg.tar.zst`. |
+| Windows 64 bits | 1.0.5 | Execute `Toph-1.0.5-windows-x64-setup.exe`. |
+| Windows 32 bits | 1.0.6 | Execute `Toph-1.0.6-windows-x86-setup.exe`. |
+
+Os pacotes são filhos da versão pai `1.0.0`; cada um traz sua versão própria nos metadados do instalador.
+
+#### Solução rápida de problemas
+
+- **`EACCES` ou `Permission denied` em `node_modules` ou `.moon/cache`:** confira o proprietário com `stat -c '%U:%G %n' apps/web/node_modules .moon`. Se os arquivos forem de `root`, devolva o checkout ao usuário normal com `sudo chown -R "$USER":"$(id -gn)" .` na raiz do repositório. Não use `sudo` para `npm ci`, Moon ou os builds.
+- **`moon: command not found`:** instale o Moon e abra um terminal novo, ou atualize o `PATH` conforme as instruções oficiais.
+- **Erro de WebKitGTK/GTK ao iniciar ou compilar:** instale as bibliotecas de desenvolvimento correspondentes à sua distribuição, incluindo WebKitGTK 4.1.
+- **O workspace não pode ser atualizado ou encontrado:** confirme que a pasta escolhida está montada e acessível. Se ela estiver em um disco, compartilhamento ou vault desconectado, conecte-o novamente ou selecione outra pasta disponível.
+- **O AppImage não inicia:** confirme que ele está executável (`chmod +x`) e que as dependências gráficas do sistema estão instaladas.
 
 ### 📊 Diagramas e gráficos
 
@@ -150,32 +218,100 @@ Toph é distribuído sob a GNU GPL versão 3.0. Consulte [`LICENSE`](LICENSE).
 
 #### Requirements
 
-- Linux with WebKitGTK 4.1, GTK 3, Node.js, Go, and Rust.
-- Rust target `wasm32-unknown-unknown`.
-- `zenity` for the system folder picker.
+Toph is developed and distributed for Linux. To build and run the desktop app, install:
 
-On Arch Linux/Omarchy, install development dependencies with your distribution's package manager. The app stores the selected folder in `~/.config/notas/workspace.json`.
+- Stable Rust and the `wasm32-unknown-unknown` target.
+- Go at the version specified in `services/api/go.mod`.
+- Node.js and npm.
+- Moon, which starts the desktop development workflow.
+- GTK 3, WebKitGTK 4.1, AppIndicator development libraries, and librsvg.
+- `zenity`, which opens the folder picker for your notes.
 
-#### Run the desktop app
+On Arch Linux or Omarchy, install the system dependencies with:
+
+```sh
+sudo pacman -S --needed base-devel curl file go gtk3 libayatana-appindicator librsvg nodejs npm openssl pkgconf rustup webkit2gtk-4.1 zenity
+rustup default stable
+rustup target add wasm32-unknown-unknown
+```
+
+Install Moon using its [installation instructions](https://moonrepo.dev/docs/install). Check that the tools are available:
+
+```sh
+rustc --version
+cargo --version
+go version
+node --version
+npm --version
+moon --version
+```
+
+#### Prepare the repository
+
+Run these commands from the root of your clone. Your build user needs write access to the repository, `apps/web/node_modules`, and `.moon/cache`. Do not install dependencies or run builds with `sudo`.
 
 ```sh
 npm ci --prefix apps/web
+```
+
+If npm reports that it blocked the `esbuild` install script, Vite may still work with the binary provided for your platform. If Vite fails with an `esbuild` error, approve that package's script and reinstall:
+
+```sh
+npm install-scripts approve esbuild
+npm ci --prefix apps/web
+```
+
+#### Run the desktop development app
+
+```sh
 moon run :dev
 ```
 
-Moon builds the WASM core and Go service, then opens the desktop app. On first launch, choose a dedicated workspace folder. The selection is saved for future runs.
+Moon compiles the Rust core to WebAssembly and the Go API, starts Vite, and opens the Tauri window. On first launch, choose a dedicated folder for your notes. The selection is saved in `~/.config/notas/workspace.json`; your notes remain Markdown files in that folder.
 
-To run the UI in a browser during development, use `npm run dev --prefix apps/web`. The full desktop mode, with its local API started by the app, is `npm run desktop:dev --prefix apps/web`.
+Close the app window or press `Ctrl+C` in the terminal to stop it. To develop only the UI in a browser, run `npm run dev --prefix apps/web`; this mode does not start the Go API. To start the full desktop mode manually, run `npm run desktop:dev --prefix apps/web`.
 
-<details>
-  <summary><strong>📦 Build an AppImage package</strong></summary>
+#### Build and install the AppImage
 
-  ```sh
-  npm run desktop:build --prefix apps/web
-  ```
+Build the production package from the repository root:
 
-  The package is created under `target/release/bundle/appimage/` at the Rust workspace root.
-</details>
+```sh
+npm run desktop:build --prefix apps/web
+```
+
+The AppImage is created in `target/release/bundle/appimage/`. Install it for your user and run it:
+
+```sh
+mkdir -p "$HOME/Applications"
+cp target/release/bundle/appimage/*.AppImage "$HOME/Applications/Notas.AppImage"
+chmod +x "$HOME/Applications/Notas.AppImage"
+"$HOME/Applications/Notas.AppImage"
+```
+
+On first launch, choose the dedicated folder the app will use as its workspace. To open it again, run `~/Applications/Notas.AppImage`. To choose a different folder, edit or remove `~/.config/notas/workspace.json` while the app is closed; the folder picker appears next time.
+
+#### Packages in release 1.0.0
+
+The parent release [`v1.0.0`](https://github.com/GabrielCazar/Toph/releases/tag/v1.0.0) publishes platform installers as downloadable assets:
+
+| Platform | Child version | File and installation |
+| --- | --- | --- |
+| Debian | 1.0.1 | Download the `.deb` and install it with `sudo apt install ./Toph-1.0.1-debian-amd64.deb`. |
+| Ubuntu | 1.0.2 | Download the `.deb` and install it with `sudo apt install ./Toph-1.0.2-ubuntu-amd64.deb`. |
+| AlmaLinux 10 | 1.0.3 | Download the `.rpm` and install it with `sudo dnf install ./Toph-1.0.3-alma10-x86_64.rpm`. |
+| Arch Linux | 1.0.4 | Download the package and install it with `sudo pacman -U ./Toph-1.0.4-arch-x86_64.pkg.tar.zst`. |
+| Windows 64-bit | 1.0.5 | Run `Toph-1.0.5-windows-x64-setup.exe`. |
+| Windows 32-bit | 1.0.6 | Run `Toph-1.0.6-windows-x86-setup.exe`. |
+
+These packages are children of parent version `1.0.0`; each installer carries its own version metadata.
+
+#### Troubleshooting
+
+- **`EACCES` or `Permission denied` under `node_modules` or `.moon/cache`:** check ownership with `stat -c '%U:%G %n' apps/web/node_modules .moon`. If the files belong to `root`, restore ownership to your normal user with `sudo chown -R "$USER":"$(id -gn)" .` from the repository root. Do not use `sudo` for `npm ci`, Moon, or builds.
+- **`moon: command not found`:** install Moon and open a new terminal, or update `PATH` as described in its official instructions.
+- **GTK or WebKitGTK build/startup errors:** install the development libraries required by your distribution, including WebKitGTK 4.1.
+- **The workspace cannot be found or refreshed:** make sure the selected folder is mounted and accessible. If it is on a disconnected drive, share, or vault, reconnect it or choose another available folder.
+- **The AppImage does not start:** make sure it is executable (`chmod +x`) and the system graphics dependencies are installed.
 
 ### 📊 Diagrams and charts
 

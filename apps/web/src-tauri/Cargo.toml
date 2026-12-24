@@ -1,8 +1,10 @@
 [package]
 name = "notas-desktop"
-version = "0.1.0"
+version = "1.0.0"
 description = "Notas — base de conhecimento desktop"
 authors = ["Toph contributors"]
+homepage = "https://github.com/GabrielCazar/Toph"
+license = "GPL-3.0-only"
 edition = "2024"
 
 [build-dependencies]

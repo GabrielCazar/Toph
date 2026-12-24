@@ -1,0 +1,283 @@
+name: Build and publish release packages
+
+on:
+  push:
+    tags:
+      - 'v1.0.0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deb:
+    name: Linux ${{ matrix.distro }} ${{ matrix.version }}
+    runs-on: ubuntu-22.04
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: debian:12
+            version: 1.0.1
+          - distro: ubuntu
+            image: ubuntu:22.04
+            version: 1.0.2
+    steps:
+      - name: Install checkout prerequisites
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git
+
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential curl file libayatana-appindicator3-dev librsvg2-dev \
+            libssl-dev libwebkit2gtk-4.1-dev libxdo-dev pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci --prefix apps/web
+
+      - name: Build Debian package
+        env:
+          APP_VERSION: ${{ matrix.version }}
+        run: |
+          mkdir -p apps/web/src-tauri/resources
+          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
+          npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles deb
+          mkdir -p release-assets
+          package="$(find target/release/bundle/deb -maxdepth 1 -type f -name '*.deb' -print -quit)"
+          test -n "$package"
+          cp "$package" "release-assets/Toph-${APP_VERSION}-${{ matrix.distro }}-amd64.deb"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.distro }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  alma:
+    name: AlmaLinux 10 1.0.3
+    runs-on: ubuntu-24.04
+    container:
+      image: almalinux:10
+    steps:
+      - name: Install checkout prerequisites
+        run: dnf install -y ca-certificates git
+
+      - uses: actions/checkout@v4
+
+      - name: Install AlmaLinux build dependencies
+        run: |
+          dnf install -y dnf-plugins-core epel-release
+          dnf config-manager --set-enabled crb
+          dnf install -y gcc gcc-c++ make curl file gtk3-devel librsvg2-devel \
+            openssl-devel pkgconf-pkg-config rpm-build webkit2gtk4.1-devel
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci --prefix apps/web
+
+      - name: Build AlmaLinux RPM
+        env:
+          APP_VERSION: 1.0.3
+        run: |
+          mkdir -p apps/web/src-tauri/resources
+          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
+          npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles rpm
+          mkdir -p release-assets
+          package="$(find target/release/bundle/rpm -maxdepth 1 -type f -name '*.rpm' -print -quit)"
+          test -n "$package"
+          cp "$package" release-assets/Toph-${APP_VERSION}-alma10-x86_64.rpm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-alma-linux
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  arch:
+    name: Arch Linux 1.0.4
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install checkout prerequisites
+        run: pacman -Syu --noconfirm --needed git
+
+      - uses: actions/checkout@v4
+
+      - name: Install Arch build dependencies
+        run: pacman -Syu --noconfirm --needed curl file go gtk3 librsvg nodejs npm openssl pkgconf rustup shadow util-linux webkit2gtk-4.1
+
+      - name: Install Rust toolchain
+        run: |
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+
+      - run: npm ci --prefix apps/web
+
+      - name: Build Arch Linux pacman bundle
+        env:
+          APP_VERSION: 1.0.4
+        run: |
+          mkdir -p apps/web/src-tauri/resources
+          (cd services/api && go build -o ../../apps/web/src-tauri/resources/notas-api .)
+          printf '{"version":"%s"}\n' "$APP_VERSION" > apps/web/src-tauri/release-config.json
+          npm --prefix apps/web run tauri -- build --config src-tauri/release-config.json --bundles pacman
+          mkdir -p release-assets
+          pacman_dir=target/release/bundle/pacman
+          source_archive="$(find "$pacman_dir" -maxdepth 1 -type f -name 'Notas_*.tar.gz' -print -quit)"
+          test -n "$source_archive"
+          build_dir="$(mktemp -d)"
+          cp "$source_archive" "$pacman_dir/PKGBUILD" "$pacman_dir/.SRCINFO" "$build_dir/"
+          useradd --create-home package-builder
+          chown -R package-builder:package-builder "$build_dir"
+          runuser -u package-builder -- bash -lc "cd '$build_dir' && makepkg --nodeps --force"
+          package="$(find "$build_dir" -maxdepth 1 -type f -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$package"
+          cp "$package" "release-assets/Toph-${APP_VERSION}-arch-x86_64.pkg.tar.zst"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-arch-linux
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows ${{ matrix.arch }} ${{ matrix.version }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+            go-arch: amd64
+            version: 1.0.5
+          - arch: x86
+            target: i686-pc-windows-msvc
+            go-arch: 386
+            version: 1.0.6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch == 'x86' && 'x86' || 'x64' }}
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install Windows Rust target
+        run: rustup target add ${{ matrix.target }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci --prefix apps/web
+
+      - name: Build Windows NSIS installer
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ matrix.version }}
+          GOARCH: ${{ matrix.go-arch }}
+        run: |
+          New-Item -ItemType Directory -Force -Path apps/web/src-tauri/resources | Out-Null
+          Push-Location services/api
+          $env:GOOS = 'windows'
+          go build -ldflags='-H=windowsgui' -o ../../apps/web/src-tauri/resources/notas-api.exe .
+          Pop-Location
+          Set-Content -Path apps/web/src-tauri/release-config.json -Value ('{"version":"' + $env:APP_VERSION + '"}') -NoNewline
+          npm --prefix apps/web run tauri -- build --target ${{ matrix.target }} --config src-tauri/release-config.json --bundles nsis
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $package = Get-ChildItem "target/${{ matrix.target }}/release/bundle/nsis/*.exe" | Select-Object -First 1
+          if (-not $package) { throw 'NSIS installer was not generated' }
+          Copy-Item $package.FullName "release-assets/Toph-$($env:APP_VERSION)-windows-${{ matrix.arch }}-setup.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-${{ matrix.arch }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish parent release v1.0.0
+    needs: [deb, alma, arch, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify all child packages are present
+        run: test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 6
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Toph 1.0.0 — pacotes por plataforma
+          body: |
+            Versão pai do projeto: **1.0.0**.
+
+            Pacotes filhos publicados nesta release:
+            - Debian `.deb`: 1.0.1
+            - Ubuntu `.deb`: 1.0.2
+            - AlmaLinux 10 `.rpm`: 1.0.3
+            - Arch Linux pacote Pacman `.pkg.tar.zst`: 1.0.4
+            - Windows x64 NSIS: 1.0.5
+            - Windows x86 NSIS: 1.0.6
+          files: release-assets/*
+          draft: false
+          prerelease: false
