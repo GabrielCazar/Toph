@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança / Security vulnerability
+    url: https://github.com/GabrielCazar/Toph/security/advisories/new
+    about: Envie um relato privado / Send a private report

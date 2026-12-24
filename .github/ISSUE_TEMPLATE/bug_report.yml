@@ -1,0 +1,45 @@
+name: "🐛 Bug / Defeito"
+description: "Relate um problema / Report a problem"
+title: "[Bug] "
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Português (Brasil):** Descreva um defeito que possa ser reproduzido. Remova dados sensíveis.
+        **English:** Describe a reproducible defect. Remove sensitive data.
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit / Version or commit
+      placeholder: "v0.1.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Sistema e ambiente / OS and environment
+      placeholder: "Linux distribution, desktop environment"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir / Steps to reproduce
+      description: "Inclua os passos e o resultado atual. / Include the steps and current result."
+      placeholder: "1. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Contexto adicional / Additional context
+      description: "Logs ou capturas sem segredos nem dados pessoais / Logs or screenshots without secrets or personal data"
+    validations:
+      required: false
