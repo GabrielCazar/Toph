@@ -119,7 +119,7 @@ Consulte [arquitetura detalhada](docs/ARCHITECTURE.md), [referência da API](doc
 
 ### 🤝 Contribuir e obter ajuda
 
-Leia [CONTRIBUTING.md](.github/CONTRIBUTING.md) antes de enviar uma alteração. Para relatar um problema, use os [modelos de issue](https://github.com/GabrielCazar/Toph/issues/new/choose). Consulte a [política de segurança](.github/SECURITY.md) para vulnerabilidades.
+Leia [CONTRIBUTING.md](.github/CONTRIBUTING.md) antes de enviar uma alteração. Para relatar um problema, use os [modelos de issue](https://github.com/GabrielCazar/Toph/issues/new/choose). Consulte o [código de conduta](CODE_OF_CONDUCT.md), a [declaração de acessibilidade](ACCESSIBILITY.md) e a [política de segurança](.github/SECURITY.md).
 
 ### 📄 Licença
 
@@ -225,7 +225,7 @@ See the [detailed architecture](docs/ARCHITECTURE.md), [API reference](docs/API.
 
 ### 🤝 Contributing and support
 
-Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before submitting a change. To report a problem, use the [issue forms](https://github.com/GabrielCazar/Toph/issues/new/choose). See the [security policy](.github/SECURITY.md) for vulnerabilities.
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before submitting a change. To report a problem, use the [issue forms](https://github.com/GabrielCazar/Toph/issues/new/choose). See the [code of conduct](CODE_OF_CONDUCT.md), [accessibility statement](ACCESSIBILITY.md), and [security policy](.github/SECURITY.md).
 
 ### 📄 License
 

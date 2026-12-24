@@ -1,0 +1,38 @@
+name: "♿ Acessibilidade / Accessibility"
+description: "Relate uma barreira de acessibilidade / Report an accessibility barrier"
+title: "[Accessibility] "
+labels: [accessibility, enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Português (Brasil):** Descreva a tarefa e a barreira encontrada. Não inclua informações médicas ou pessoais.
+        **English:** Describe the task and the barrier you encountered. Do not include medical or personal information.
+  - type: textarea
+    id: task
+    attributes:
+      label: Tarefa / Task
+      description: "O que você estava tentando fazer? / What were you trying to do?"
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Barreira e resultado esperado / Barrier and expected outcome
+      description: "O que aconteceu e o que ajudaria? / What happened, and what would help?"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ambiente / Environment
+      description: "Distribuição Linux, versão do app e tecnologia assistiva ou método de entrada (opcional). / Linux distribution, app version, and assistive technology or input method (optional)."
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Contexto adicional / Additional context
+      description: "Não inclua dados médicos, pessoais ou segredos. / Do not include medical or personal data or secrets."
+    validations:
+      required: false
